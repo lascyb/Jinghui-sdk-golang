@@ -91,7 +91,7 @@ func TestDoRefreshOnUnauthorized(t *testing.T) {
 		case "/token/generate":
 			n := tokenHits.Add(1)
 			_, _ = fmt.Fprintf(w, `{"token":"tok-%d"}`, n)
-		case "/api/health":
+		case "/api/getOrderList":
 			n := apiHits.Add(1)
 			if n == 1 {
 				w.WriteHeader(http.StatusUnauthorized)
@@ -107,7 +107,7 @@ func TestDoRefreshOnUnauthorized(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := c.DoRaw(context.Background(), "/api/health", []byte(`{}`))
+	raw, err := c.DoRaw(context.Background(), "/api/getOrderList", []byte(`{}`))
 	if err != nil {
 		t.Fatal(err)
 	}

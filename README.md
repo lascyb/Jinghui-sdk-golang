@@ -77,7 +77,6 @@ func (c *Client) DoRaw(ctx context.Context, path string, body []byte) ([]byte, e
 
 | 说明 | path |
 | --- | --- |
-| 健康检查 | `/api/health` |
 | 订单列表 | `/api/getOrderList` |
 
 ## License
