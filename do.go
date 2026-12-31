@@ -94,16 +94,21 @@ func (c *Client) doOnce(ctx context.Context, path string, body []byte, forceToke
 
 func (c *Client) injectBody(body []byte) ([]byte, error) {
 	body = jsonBodyOrEmpty(body)
-	var m map[string]any
+	// 用 RawMessage 保留业务字段原值，避免大整数丢精度。
+	var m map[string]json.RawMessage
 	if err := json.Unmarshal(body, &m); err != nil {
 		return nil, fmt.Errorf("jinghui: body must be JSON object: %w", err)
 	}
 	if m == nil {
-		m = map[string]any{}
+		m = map[string]json.RawMessage{}
 	}
-	m["sys_number"] = c.sysNumber
-	m["user_key"] = c.userKey
-	m["sign"] = c.sign
+	for k, v := range map[string]string{"sys_number": c.sysNumber, "user_key": c.userKey, "sign": c.sign} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			return nil, fmt.Errorf("jinghui: encode %s: %w", k, err)
+		}
+		m[k] = b
+	}
 	out, err := json.Marshal(m)
 	if err != nil {
 		return nil, fmt.Errorf("jinghui: encode body: %w", err)
